@@ -1,5 +1,16 @@
 # CHANGES.md
 
+## Pass 2026-12-11 — dedicated Admin Server APK login route
+
+- Naya `POST /apk/connect/:panel` endpoint: wahi `game`/`user_key`/`serial`
+  body aur wahi response shape, lekin token `OT5A4FX3TC4NLXYR` salt se sign
+  hota hai — jo `com.google.admin` (Admin Server) APK locally verify karta hai.
+- Legacy `POST /connect/:panel` **bilkul unchanged** hai (default
+  `Vm8Lk7…` salt / `ARCX_TOKEN_SALT` override). Purane clients par koi asar
+  nahi.
+- `/apk/connect/*` CORS preflight bhi supported hai.
+- Regression tests: legacy token salt unchanged + APK token exact match.
+
 ## Pass 2026-11-24 — self-hosted CSS + icons (CSP-safe UI)
 
 - SDK/MAK pages ab Tailwind aur Bootstrap Icons **Worker ke `/assets/*`** se

@@ -7,6 +7,7 @@
 
 import { DatabaseSync } from 'node:sqlite';
 import app from '../src/index.js';
+import { md5hex } from '../src/backend/crypto.js';
 
 // ---------- minimal D1 shim over node:sqlite ----------
 function makeDb() {
@@ -541,6 +542,12 @@ console.log('connect + encrypt');
   ok(cb.data && cb.data.expired_date === cb.data.EXP && cb.data.expired_date === cb.data.exdate, 'connect expiry aliases (expired_date/EXP/exdate) match');
   ok(cb.data && cb.data.Enc === 'List Of Games', 'connect Enc label follows app contract');
   ok(cb.data && typeof cb.data.device === 'number' && cb.data.device === 1, 'connect device is numeric key limit');
+  const legacyToken = md5hex('PUBG-' + row.key_value + '-DEV-001-Vm8Lk7Uj2JmsjCPVPVjrLa7zgfx3uz9E');
+  ok(cb.data && cb.data.token === legacyToken, 'legacy /connect keeps its old token salt');
+  const ca = await call(env, 'POST', '/apk/connect/YUVI_001', { form: fd });
+  const cba = await ca.json();
+  const apkToken = md5hex('PUBG-' + row.key_value + '-DEV-001-OT5A4FX3TC4NLXYR');
+  ok(ca.status === 200 && cba.status === true && cba.data && cba.data.token === apkToken, 'new /apk/connect issues the Admin Server APK token');
 
   // Malformed lib URL (bare host like "storage") must not reach clients.
   const fsvBad = new FormData();

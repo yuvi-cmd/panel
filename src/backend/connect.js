@@ -89,7 +89,14 @@ async function errDetail(db, request, e, env) {
   return '';
 }
 
-// Token salt: legacy-compat fallback. Override via `ARCX_TOKEN_SALT` secret.
+// Token salt used by the Admin Server APK. The client computes
+// MD5("PUBG-" + user_key + "-" + serial + "-" + salt) locally and rejects
+// the login when the endpoint returns any other token. Served only by the
+// dedicated /apk/connect/:panel route; legacy /connect keeps its old salt.
+export const APK_TOKEN_SALT = 'OT5A4FX3TC4NLXYR';
+
+// Legacy /connect token salt: kept unchanged so existing clients keep working.
+// Override via `ARCX_TOKEN_SALT` secret.
 export function arcxSaltFromEnv(env) {
   const v = env && typeof env.ARCX_TOKEN_SALT === 'string' ? env.ARCX_TOKEN_SALT : '';
   return v || 'Vm8Lk7Uj2JmsjCPVPVjrLa7zgfx3uz9E';
@@ -280,7 +287,7 @@ export async function verifyKey(db, panel, userKey, serial, dryRun = false) {
   return { key, expiry };
 }
 
-export async function handleConnect(request, db, panel, env) {
+export async function handleConnect(request, db, panel, env, opts = {}) {
   const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
   const J = (obj, code = 200) => new Response(JSON.stringify(obj), { status: code, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...cors } });
   if (request.method.toUpperCase() !== 'POST') return J({ status: false, reason: 'METHOD NOT ALLOWED' }, 405);
@@ -300,7 +307,8 @@ export async function handleConnect(request, db, panel, env) {
     if (v.err) return J({ status: false, reason: v.err }, v.code);
     const s = await loadSettings(db, panel);
     const get = (k, d) => (k in s && s[k] != null ? String(s[k]) : d);
-    const real = 'PUBG-' + userKey + '-' + serial + '-' + arcxSaltFromEnv(env);
+    const salt = opts.apkSalt ? APK_TOKEN_SALT : arcxSaltFromEnv(env);
+    const real = 'PUBG-' + userKey + '-' + serial + '-' + salt;
     const token = md5(real), enc = md5(token + 'VIPENC');
     const st = (String(v.key.server_type || 'PRIVATE').toUpperCase().replace(/[^A-Z0-9 _.-]/g, '').slice(0, 30)) || 'PRIVATE';
     let ver = await versionFor(db, panel, st);

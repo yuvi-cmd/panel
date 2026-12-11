@@ -71,6 +71,7 @@ step is needed after a deploy.
 ## API (bina login)
 
 - `POST /connect/:panel` — game=PUBG, user_key, serial
+- `POST /apk/connect/:panel` — same body; token is signed with the Admin Server APK salt (`OT5A4FX3TC4NLXYR`). Legacy `/connect` stays unchanged.
 - `POST /encrypt/:panel` — same + AES-256-CBC payload (panel active + AES configured hona chahiye)
 - `POST /mak/v2/activate`, `/host/verify`, `/guest/check`, `/status`, `/deactivate` — MAK/2 encrypted envelope
 - `GET /mak/v2/status` — public signing + envelope key status

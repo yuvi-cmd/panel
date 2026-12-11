@@ -69,8 +69,11 @@ export default {
 
     await ensureDB(db, mainPanel);
 
-    if (method === 'OPTIONS' && (path.startsWith('/sdk/') || path.startsWith('/connect/') || path.startsWith('/encrypt/') || path.startsWith('/api/')))
+    if (method === 'OPTIONS' && (path.startsWith('/sdk/') || path.startsWith('/connect/') || path.startsWith('/apk/connect/') || path.startsWith('/encrypt/') || path.startsWith('/api/')))
       return new Response(null, { status: 204, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' } });
+    // Dedicated login route for the Admin Server APK. It signs the token with
+    // the APK's fixed salt; the legacy /connect route below stays unchanged.
+    if (path.startsWith('/apk/connect/')) return handleConnect(request, db, decodeURIComponent(path.split('/')[3] || ''), env, { apkSalt: true });
     if (path.startsWith('/connect/')) return handleConnect(request, db, decodeURIComponent(path.split('/')[2] || ''), env);
     if (path === '/connect') return handleConnect(request, db, url.searchParams.get('panel_code') || mainPanel, env);
     if (path === '/health') {
