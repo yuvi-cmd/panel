@@ -44,10 +44,10 @@ export async function setBcoreSettings(db, values) {
   }
 }
 
-// Bootstrap seed so the key compiled into ArcX JNI (oxorany("HASAN")) works
-// on a fresh panel. It is re-seeded whenever no Bcore keys exist at all, which
-// repairs a D1 that was flagged as seeded by an older failed deploy. Once any
-// other key exists, deleting HASAN is permanent until the table is empty again.
+// Bootstrap seed so the key compiled into ArcX JNI (oxorany("HASAN")) always
+// works. INSERT OR IGNORE keeps it idempotent, repairs a D1 that was flagged
+// as seeded without a key row, and does not disturb other keys. Suspend the
+// key from /bcore/keys to disable it; deleting it only makes it reappear.
 export async function ensureBcoreDefaults(db) {
   await db.prepare(
     "INSERT OR IGNORE INTO bcore_settings (setting_key,setting_value,updated_at) VALUES ('server_enabled','1',?)",
@@ -56,18 +56,15 @@ export async function ensureBcoreDefaults(db) {
     "INSERT OR IGNORE INTO bcore_settings (setting_key,setting_value,updated_at) VALUES ('maintenance_message','',?)",
   ).bind(nowS()).run().catch(() => {});
 
-  const count = await db.prepare('SELECT COUNT(*) c FROM bcore_keys').first().catch(() => ({ c: 0 }));
-  if (!(Number(count?.c) > 0)) {
-    await db.prepare(
-      'INSERT OR IGNORE INTO bcore_keys '
-      + '(activation_key,label,status,duration_days,expires_at,max_packages,max_app_names,signature_bind,notes,created_by,created_at,updated_at) '
-      + 'VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
-    ).bind(
-      'HASAN', 'ArcX bootstrap key', 'ACTIVE', null, null, 1, 1, 1,
-      'Seeded to match oxorany("HASAN") in ArcX app JNI. Delete only after rebuilding the APK with a new key.',
-      null, nowS(), nowS(),
-    ).run().catch(() => {});
-  }
+  await db.prepare(
+    'INSERT OR IGNORE INTO bcore_keys '
+    + '(activation_key,label,status,duration_days,expires_at,max_packages,max_app_names,signature_bind,notes,created_by,created_at,updated_at) '
+    + 'VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
+  ).bind(
+    'HASAN', 'ArcX bootstrap key', 'ACTIVE', null, null, 1, 1, 1,
+    'Seeded to match oxorany("HASAN") in ArcX app JNI. Suspend it instead of deleting; rebuild the APK before rotating.',
+    null, nowS(), nowS(),
+  ).run().catch(() => {});
   await setBcoreSettings(db, { bootstrap_key_seeded: '1' }).catch(() => {});
 }
 
