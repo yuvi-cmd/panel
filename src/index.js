@@ -5,10 +5,23 @@
 import router from './backend/router.js';
 import { ensureDB } from './backend/db.js';
 import { handleMakV2 } from './mak/protocol-v2.js';
+import { handleBcoreV1 } from './bcore/protocol.js';
+import { BCORE_PROTOCOL, canonicalBcore } from './bcore/crypto.js';
 import { json } from './mak/http.js';
 import { PROTOCOL_V2, nowS, randomId } from './mak/crypto.js';
 
-const BUILD = '2026-11-23.7';
+const BUILD = '2026-12-13.1';
+
+function bcoreFailure() {
+  return new Response(canonicalBcore({ code: 'SERVER_ERROR', st: false, v: BCORE_PROTOCOL }), {
+    status: 503,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'Access-Control-Allow-Origin': '*',
+    },
+  });
+}
 
 function makFailure(error) {
   console.error('mak_request_failed', String(error && error.stack ? error.stack : error));
@@ -36,6 +49,20 @@ export default {
         db_bound: !!env.DB,
         server_time: nowS(),
       }, 200, { 'Access-Control-Allow-Origin': '*' });
+    }
+
+    // Bcore/1 activation is a separate public protocol. It has its own keys,
+    // strict canonical JSON contract and admin console at /bcore.
+    if (url.pathname === '/bcore/v1' || url.pathname.startsWith('/bcore/v1/')) {
+      const db = env.DB;
+      if (!db) return new Response('Database binding DB is not configured.', { status: 500 });
+      try {
+        await ensureDB(db, env.PANEL_CODE || 'YUVI_001');
+        return await handleBcoreV1(request, env, db);
+      } catch (error) {
+        console.error('bcore_request_failed', String(error && error.stack ? error.stack : error));
+        return bcoreFailure();
+      }
     }
 
     // MAK/2 is the only public protocol. MAK/1 endpoints were removed.

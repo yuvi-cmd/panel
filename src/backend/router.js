@@ -49,6 +49,7 @@ import { formAll as readFormAll, sameOrigin } from '../mak/http.js';
 import { defaultExpiryDate, issueMak } from '../mak/issue.js';
 import { getSettings, setSettings } from '../mak/settings.js';
 import { handleMakAdmin } from '../mak/admin.js';
+import { handleBcoreAdmin } from '../bcore/admin.js';
 import { dashboardStats, getLicenseById, licenseCounts, listAllActiveGuests, listHosts, listLicenses } from '../mak/store.js';
 
 
@@ -826,6 +827,21 @@ export default {
       const admin = await getAdminSession(db, request);
       return admin && (Number(admin.id) === 1 || isProfessor(admin)) ? admin : null;
     };
+
+    // ---------- BCORE ACTIVATION CONSOLE (main owner only) ----------
+    // Completely separate from MAK: own tables, sidebar and dashboard. The
+    // MAK panel at /sdk remains untouched.
+    if (path === '/bcore' || path.startsWith('/bcore/')) {
+      if (!(myId === 1 || isProfessor(sess))) return redir('/dashboard');
+      const admin = await sdkAdmin();
+      if (!admin) return redir('/login?next=' + encodeURIComponent(path));
+      return handleBcoreAdmin(request, env, db, {
+        path,
+        session: admin,
+        panelCode: myPanel,
+        panelName: await panelName(db, myPanel, envName),
+      });
+    }
 
     if (path === '/sdk') {
       const g = sdkGate(); if (g) return g;

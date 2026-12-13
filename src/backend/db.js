@@ -4,6 +4,8 @@
 
 import { SCHEMA as MAK_SCHEMA } from '../mak/schema.js';
 import { installDefaultSettings } from '../mak/settings.js';
+import { SCHEMA as BCORE_SCHEMA } from '../bcore/schema.js';
+import { ensureBcoreDefaults } from '../bcore/store.js';
 
 export const SCHEMA = `
 CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, full_name TEXT NOT NULL DEFAULT '', username TEXT UNIQUE NOT NULL, password_hash TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'RESELLER', invited_by INTEGER, balance INTEGER NOT NULL DEFAULT 0, referral_limit INTEGER NOT NULL DEFAULT 0, can_generate_referral INTEGER NOT NULL DEFAULT 1, validity TEXT, panel_code TEXT NOT NULL DEFAULT 'YUVI_001', is_blocked INTEGER NOT NULL DEFAULT 0, panel_expiry TEXT, device_fingerprint TEXT, last_login TEXT, last_reset TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')));
@@ -229,8 +231,10 @@ export async function ensureDB(db, panelCode) {
   // Core panel schema plus the MAK control-plane tables. Both are idempotent.
   await runStatements(db, SCHEMA);
   await runStatements(db, MAK_SCHEMA);
+  await runStatements(db, BCORE_SCHEMA);
   await migrateMakSchema(db).catch((err) => console.error('mak_migration_failed', String(err)));
   await installDefaultSettings(db).catch((err) => console.error('mak_settings_failed', String(err)));
+  await ensureBcoreDefaults(db).catch((err) => console.error('bcore_defaults_failed', String(err)));
 
   for (const [t, c, def] of MIGRATE_COLS) {
     try { await db.prepare('ALTER TABLE ' + t + ' ADD COLUMN ' + c + ' ' + def).run(); } catch {}
