@@ -10,7 +10,7 @@ import { BCORE_PROTOCOL, canonicalBcore } from './bcore/crypto.js';
 import { json } from './mak/http.js';
 import { PROTOCOL_V2, nowS, randomId } from './mak/crypto.js';
 
-const BUILD = '2026-12-13.5';
+const BUILD = '2026-12-13.6';
 
 function bcoreFailure() {
   return new Response(canonicalBcore({ code: 'SERVER_ERROR', st: false, v: BCORE_PROTOCOL }), {
@@ -38,24 +38,6 @@ function makFailure(error) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-
-    // TEMPORARY deployment diagnostic. Removed as soon as the Bcore schema is
-    // confirmed on the live D1.
-    if (url.pathname === '/__bcore_diag_7f3c' && request.headers.get('x-diag') === 'c9f1e2a4b7') {
-      const db = env.DB;
-      if (!db) return json({ error: 'no_db' }, 500);
-      const out = {};
-      const q = async (name, sql) => {
-        try { out[name] = (await db.prepare(sql).all()).results; }
-        catch (err) { out[name] = 'ERR ' + String(err && err.message ? err.message : err); }
-      };
-      await q('tables', "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'bcore%' ORDER BY name");
-      await q('columns', 'PRAGMA table_info(bcore_keys)');
-      await q('count', 'SELECT COUNT(*) c FROM bcore_keys');
-      await q('settings', 'SELECT setting_key,setting_value FROM bcore_settings');
-      await q('rows', "SELECT id,substr(activation_key,1,1)||'***' k,length(activation_key) len,status,max_packages,max_app_names,signature_bind,duration_days,expires_at FROM bcore_keys");
-      return json(out, 200, { 'Access-Control-Allow-Origin': '*' });
-    }
 
     // Deployment probe. Never touches D1, so it also works while the database
     // is misconfigured or during a first deploy.
