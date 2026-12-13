@@ -23,6 +23,7 @@ import {
   setBcoreSettings,
   toggleBcoreKey,
 } from '../src/bcore/store.js';
+import { SCHEMA as BCORE_SCHEMA } from '../src/bcore/schema.js';
 import { handleBcoreAdmin } from '../src/bcore/admin.js';
 
 const results = [];
@@ -171,6 +172,18 @@ async function main() {
     assert.ok(typeof data.key === 'string' && b64decodeStrict(data.key).length === 32);
     assert.ok(typeof data.sign_key === 'string' && b64decodeStrict(data.sign_key).length === 32);
     assert.ok(typeof data.key_id === 'string' && data.key_id.startsWith('BCORE-'));
+  });
+
+  await test('bootstrap HASAN is restored when the key table is empty', async () => {
+    const fresh = makeEnv();
+    await fresh.DB.exec(BCORE_SCHEMA);
+    await ensureBcoreDefaults(fresh.DB);
+    const first = await fresh.DB.prepare("SELECT id FROM bcore_keys WHERE activation_key='HASAN'").first();
+    assert.ok(first, 'HASAN must be seeded on an empty panel');
+    await fresh.DB.prepare('DELETE FROM bcore_keys').run();
+    await ensureBcoreDefaults(fresh.DB);
+    const again = await fresh.DB.prepare("SELECT id FROM bcore_keys WHERE activation_key='HASAN'").first();
+    assert.ok(again, 'HASAN must be re-seeded even when the old flag is present');
   });
 
   await test('activation binds the host package and returns strict inner JSON', async () => {

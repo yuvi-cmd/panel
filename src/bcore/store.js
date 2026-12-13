@@ -44,9 +44,10 @@ export async function setBcoreSettings(db, values) {
   }
 }
 
-// One-time seed so the key compiled into ArcX JNI (oxorany("HASAN")) works on
-// a fresh panel. Deleting it is permanent; a new key can be generated at
-// /bcore/generate and the APK rebuilt with the same value.
+// Bootstrap seed so the key compiled into ArcX JNI (oxorany("HASAN")) works
+// on a fresh panel. It is re-seeded whenever no Bcore keys exist at all, which
+// repairs a D1 that was flagged as seeded by an older failed deploy. Once any
+// other key exists, deleting HASAN is permanent until the table is empty again.
 export async function ensureBcoreDefaults(db) {
   await db.prepare(
     "INSERT OR IGNORE INTO bcore_settings (setting_key,setting_value,updated_at) VALUES ('server_enabled','1',?)",
@@ -55,10 +56,6 @@ export async function ensureBcoreDefaults(db) {
     "INSERT OR IGNORE INTO bcore_settings (setting_key,setting_value,updated_at) VALUES ('maintenance_message','',?)",
   ).bind(nowS()).run().catch(() => {});
 
-  const seeded = await db.prepare(
-    "SELECT setting_value FROM bcore_settings WHERE setting_key='bootstrap_key_seeded'",
-  ).first().catch(() => null);
-  if (seeded) return;
   const count = await db.prepare('SELECT COUNT(*) c FROM bcore_keys').first().catch(() => ({ c: 0 }));
   if (!(Number(count?.c) > 0)) {
     await db.prepare(
