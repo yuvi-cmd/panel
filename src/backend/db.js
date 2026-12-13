@@ -4,7 +4,7 @@
 
 import { SCHEMA as MAK_SCHEMA } from '../mak/schema.js';
 import { installDefaultSettings } from '../mak/settings.js';
-import { SCHEMA as BCORE_SCHEMA } from '../bcore/schema.js';
+import { SCHEMA as BCORE_SCHEMA, migrateBcoreSchema } from '../bcore/schema.js';
 import { ensureBcoreDefaults } from '../bcore/store.js';
 
 export const SCHEMA = `
@@ -231,6 +231,7 @@ export async function ensureDB(db, panelCode) {
   // Core panel schema plus the MAK control-plane tables. Both are idempotent.
   await runStatements(db, SCHEMA);
   await runStatements(db, MAK_SCHEMA);
+  await migrateBcoreSchema(db).catch((err) => console.error('bcore_migration_failed', String(err)));
   await runStatements(db, BCORE_SCHEMA);
   await migrateMakSchema(db).catch((err) => console.error('mak_migration_failed', String(err)));
   await installDefaultSettings(db).catch((err) => console.error('mak_settings_failed', String(err)));

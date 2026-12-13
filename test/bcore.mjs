@@ -23,7 +23,7 @@ import {
   setBcoreSettings,
   toggleBcoreKey,
 } from '../src/bcore/store.js';
-import { SCHEMA as BCORE_SCHEMA } from '../src/bcore/schema.js';
+import { SCHEMA as BCORE_SCHEMA, migrateBcoreSchema } from '../src/bcore/schema.js';
 import { handleBcoreAdmin } from '../src/bcore/admin.js';
 
 const results = [];
@@ -172,6 +172,25 @@ async function main() {
     assert.ok(typeof data.key === 'string' && b64decodeStrict(data.key).length === 32);
     assert.ok(typeof data.sign_key === 'string' && b64decodeStrict(data.sign_key).length === 32);
     assert.ok(typeof data.key_id === 'string' && data.key_id.startsWith('BCORE-'));
+  });
+
+  await test('legacy bcore tables are retired before the new schema', async () => {
+    const fresh = makeEnv();
+    await fresh.DB.exec(
+      "CREATE TABLE bcore_keys (id INTEGER PRIMARY KEY AUTOINCREMENT, panel_code TEXT NOT NULL DEFAULT 'YUVI_001', "
+      + "sdk_key TEXT NOT NULL, duration_days INTEGER NOT NULL DEFAULT 30, pkg_limit INTEGER NOT NULL DEFAULT 1, "
+      + "app_limit INTEGER NOT NULL DEFAULT 1, feature1 INTEGER NOT NULL DEFAULT 0, feature2 INTEGER NOT NULL DEFAULT 0, "
+      + "is_blocked INTEGER NOT NULL DEFAULT 0, created_by INTEGER NOT NULL DEFAULT 1, "
+      + "created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT NOT NULL DEFAULT (datetime('now')))",
+    );
+    await fresh.DB.exec("INSERT INTO bcore_keys (sdk_key) VALUES ('OLDKEY')");
+    await migrateBcoreSchema(fresh.DB);
+    await fresh.DB.exec(BCORE_SCHEMA);
+    await ensureBcoreDefaults(fresh.DB);
+    const seeded = await fresh.DB.prepare("SELECT activation_key FROM bcore_keys WHERE activation_key='HASAN'").first();
+    assert.ok(seeded, 'legacy table must be replaced by the new bcore_keys schema');
+    const legacy = await fresh.DB.prepare("SELECT sdk_key FROM bcore_keys_legacy_v1").first();
+    assert.equal(legacy.sdk_key, 'OLDKEY', 'old rows must be preserved under the legacy name');
   });
 
   await test('bootstrap HASAN is restored when the key table is empty', async () => {

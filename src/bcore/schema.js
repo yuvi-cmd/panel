@@ -73,3 +73,40 @@ CREATE TABLE IF NOT EXISTS bcore_logs (
 CREATE INDEX IF NOT EXISTS idx_bcore_logs_key ON bcore_logs(key_id);
 CREATE INDEX IF NOT EXISTS idx_bcore_logs_created ON bcore_logs(created_at);
 `;
+
+// The first deployed Bcore attempt used a completely different `bcore_keys`
+// shape (`sdk_key`, `pkg_limit`, ...). `CREATE TABLE IF NOT EXISTS` cannot
+// repair that, so retire any incompatible table before SCHEMA runs. Rows are
+// preserved under `*_legacy_v1` names; the new tables are created empty.
+async function bcoreColumns(db, table) {
+  try {
+    const result = await db.prepare('PRAGMA table_info(' + table + ')').all();
+    return (result.results || []).map((row) => String(row.name));
+  } catch {
+    return [];
+  }
+}
+
+async function retireBcoreTable(db, table, required, legacyName) {
+  const columns = await bcoreColumns(db, table);
+  if (!columns.length) return;
+  if (required.every((column) => columns.includes(column))) return;
+  await db.prepare('DROP TABLE IF EXISTS ' + legacyName).run().catch(() => {});
+  await db.prepare('ALTER TABLE ' + table + ' RENAME TO ' + legacyName).run();
+}
+
+export async function migrateBcoreSchema(db) {
+  await retireBcoreTable(db, 'bcore_keys', [
+    'activation_key', 'label', 'status', 'max_packages', 'max_app_names',
+    'signature_bind', 'notes', 'created_at', 'updated_at',
+  ], 'bcore_keys_legacy_v1');
+  await retireBcoreTable(db, 'bcore_bindings', [
+    'key_id', 'package_name', 'app_name', 'cert_sha256', 'first_seen', 'last_seen',
+  ], 'bcore_bindings_legacy_v1');
+  await retireBcoreTable(db, 'bcore_logs', [
+    'key_id', 'key_hint', 'package_name', 'app_name', 'result', 'code',
+    'message', 'created_at',
+  ], 'bcore_logs_legacy_v1');
+  // `bcore_key_bindings` belongs to the retired design and is intentionally
+  // left untouched. It is not referenced by the Bcore/1 code.
+}
