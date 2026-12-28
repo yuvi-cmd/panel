@@ -8,6 +8,7 @@
     "deploy": "wrangler deploy",
     "assets:build": "node scripts/build-assets.mjs",
     "db:migrate": "wrangler d1 execute panel --file=schema.sql",
+    "db:schema": "node scripts/generate-schema.mjs",
     "keys": "node scripts/generate-keys.mjs",
     "mak:keys": "node scripts/mak-keys.mjs",
     "mak:check": "node scripts/check-mak-secrets.mjs",

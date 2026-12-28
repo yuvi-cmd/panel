@@ -33,7 +33,7 @@ export function panelLayout(o) {
   const TENANT = (sess.id === 1 || isProf)
     ? '<div class="side-divider"></div><a href="/create-panel" class="' + navClass('create-panel', route) + '"><i class="bi bi-server text-lg w-6 text-center"></i><span>New Tenant</span></a>'
     : '';
-  const PGS = [['Dashboard', '/dashboard', 'bi-grid-1x2-fill'], ['Generate keys', '/generate', 'bi-key-fill'], ['Keys', '/keys', 'bi-view-list'], ['Activate panel', '/panel-activate', 'bi-ticket-detailed'], ['Settings', '/settings', 'bi-gear-fill']]
+  const PGS = [['Dashboard', '/dashboard', 'bi-grid-1x2-fill'], ['Generate keys', '/generate', 'bi-key-fill'], ['Keys', '/keys', 'bi-view-list'], ['UI', '/ui', 'bi-gear-2-fill'], ['Activate panel', '/panel-activate', 'bi-ticket-detailed'], ['Settings', '/settings', 'bi-gear-fill']]
     .concat(isProf ? [['Professor Console', '/professor', 'bi-mortarboard-fill']] : [])
     .concat(isOA ? [['Users', '/users', 'bi-people-fill'], ['Referrals', '/referral', 'bi-diagram-3-fill'], ['Server & mod', '/server', 'bi-hdd-fill'], ['API tester', '/api-test', 'bi-broadcast'], ['Mod / loader', '/loader-manager', 'bi-box-seam-fill']] : [])
     .concat(isOwner ? [['Encryption', '/enc-api', 'bi-shield-check']] : [])
@@ -62,6 +62,7 @@ export function panelLayout(o) {
     + (isProf ? '<a href="/professor" class="' + navClass('professor', route) + '"><i class="bi bi-mortarboard-fill text-lg w-6 text-center"></i><span>Professor Console</span></a>' : '')
     + '<a href="/generate" class="' + navClass('generate', route) + '"><i class="bi bi-key-fill text-lg w-6 text-center"></i><span>Generate Keys</span></a>'
     + '<a href="/keys" class="' + navClass('keys', route) + '"><i class="bi bi-view-list text-lg w-6 text-center"></i><span>Key Manager</span></a>'
+    + '<a href="/ui" class="' + navClass('ui', route) + '"><i class="bi bi-gear-2 text-lg w-6 text-center"></i><span>UI</span></a>'
     + MGMT + SDK + TENANT + OPENCODE
     + '<div class="side-divider"></div><a href="/settings" class="' + navClass('settings', route) + '"><i class="bi bi-gear-fill text-lg w-6 text-center"></i><span>Settings</span></a>'
     + '</nav><div class="p-3"><div class="clay-card rounded-xl p-3 flex items-center gap-2.5"><span class="status-dot"></span><div class="min-w-0"><p class="text-xs font-bold" style="color:var(--ink)">Systems live</p><p class="text-[11px] truncate" style="color:var(--muted)">' + esc(sess.panel_code || '') + ' tenant</p></div></div></div></aside>'

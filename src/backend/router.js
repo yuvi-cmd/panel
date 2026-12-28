@@ -37,6 +37,7 @@ import { serverPage as sdkServerPage, hashPage } from '../frontend/sdk/server.js
 import { panelDashboard, panelGenerate, panelKeyList, KEY_PRICING, KEY_DURATIONS, arcxRand } from '../frontend/panel/dash.js';
 import { usersPage, adminsPage, permissionsPage, referralPage } from '../frontend/panel/users.js';
 import { serverPage, settingsPage, aesPage, apiTestPage, createPanelPage, loaderPage, MOD_FIELDS } from '../frontend/panel/system.js';
+import { panelUi } from '../frontend/panel/ui.js';
 import { professorDashboard } from '../frontend/panel/professor.js';
 import { getProfessorData } from './professor.js';
 import { opencodeLoginPage, opencodeAdminLayout, opencodeOverview, opencodeUsersPage, opencodeNoticesPage, opencodeSettingsPage } from '../frontend/opencode-admin.js';
@@ -411,6 +412,11 @@ export default {
       await ensureModVersions(db, myPanel);
       const gvers = await db.prepare('SELECT name,tag FROM mod_versions WHERE panel_code=? ORDER BY sort ASC, id ASC').bind(myPanel).all().then(r => r.results || []).catch(() => []);
       return P('generate', 'Generate Keys', panelGenerate(sess, { ok, error, keys, versions: gvers }));
+    }
+
+    // ---------- PANEL UI INFO ----------
+    if (path === '/ui') {
+      return P('ui', 'UI', panelUi(sess, await getTheme(db, myPanel), await getAccent(db, myPanel)));
     }
 
     // ---------- PANEL KEY LIST ----------

@@ -1,254 +1,29 @@
--- FULL Panel (Cloudflare D1 / SQLite) schema — panel-glass.zip ka poora port
--- Fresh install: wrangler d1 execute sdk --file=schema.sql
--- (Purane sdk-only DB par bhi safe: CREATE TABLE IF NOT EXISTS + Worker startup par ALTER COLUMN migration)
-
-CREATE TABLE IF NOT EXISTS users (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  full_name TEXT NOT NULL DEFAULT '',
-  username TEXT UNIQUE NOT NULL,
-  password_hash TEXT NOT NULL,
-  role TEXT NOT NULL DEFAULT 'RESELLER',
-  invited_by INTEGER,
-  balance INTEGER NOT NULL DEFAULT 0,
-  referral_limit INTEGER NOT NULL DEFAULT 0,
-  can_generate_referral INTEGER NOT NULL DEFAULT 1,
-  validity TEXT,
-  panel_code TEXT NOT NULL DEFAULT 'YUVI_001',
-  is_blocked INTEGER NOT NULL DEFAULT 0,
-  panel_expiry TEXT,
-  device_fingerprint TEXT,
-  last_login TEXT,
-  last_reset TEXT,
-  created_at TEXT NOT NULL DEFAULT (datetime('now'))
-);
+-- AUTO-GENERATED from src schema sources — do not edit by hand.
+-- Regenerate: node scripts/generate-schema.mjs
+CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, full_name TEXT NOT NULL DEFAULT '', username TEXT UNIQUE NOT NULL, password_hash TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'RESELLER', invited_by INTEGER, balance INTEGER NOT NULL DEFAULT 0, referral_limit INTEGER NOT NULL DEFAULT 0, can_generate_referral INTEGER NOT NULL DEFAULT 1, validity TEXT, panel_code TEXT NOT NULL DEFAULT 'YUVI_001', is_blocked INTEGER NOT NULL DEFAULT 0, panel_expiry TEXT, device_fingerprint TEXT, last_login TEXT, last_reset TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')));
 CREATE INDEX IF NOT EXISTS idx_users_panel ON users(panel_code);
-
-CREATE TABLE IF NOT EXISTS panels (
-  panel_code TEXT PRIMARY KEY,
-  duration INTEGER NOT NULL DEFAULT 30,
-  expires_at TEXT,
-  is_active INTEGER NOT NULL DEFAULT 1,
-  encryption_subscription INTEGER NOT NULL DEFAULT 0,
-  tg_subscription INTEGER NOT NULL DEFAULT 0,
-  admin_role INTEGER NOT NULL DEFAULT 0,
-  reseller_role INTEGER NOT NULL DEFAULT 0,
-  account_limit INTEGER NOT NULL DEFAULT 0,
-  auto_join INTEGER NOT NULL DEFAULT 0
-);
-
-CREATE TABLE IF NOT EXISTS api_keys (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  key_value TEXT NOT NULL,
-  duration TEXT NOT NULL DEFAULT '30D',
-  device_limit INTEGER NOT NULL DEFAULT 1,
-  uses INTEGER NOT NULL DEFAULT 0,
-  expires_at TEXT,
-  panel_code TEXT NOT NULL DEFAULT 'YUVI_001',
-  is_active INTEGER NOT NULL DEFAULT 1,
-  is_blocked INTEGER NOT NULL DEFAULT 0,
-  created_by INTEGER NOT NULL DEFAULT 1,
-  server_type TEXT NOT NULL DEFAULT 'PRIVATE',
-  UNIQUE(key_value, panel_code)
-);
+CREATE TABLE IF NOT EXISTS panels (panel_code TEXT PRIMARY KEY, duration INTEGER NOT NULL DEFAULT 30, expires_at TEXT, is_active INTEGER NOT NULL DEFAULT 1, encryption_subscription INTEGER NOT NULL DEFAULT 0, tg_subscription INTEGER NOT NULL DEFAULT 0, admin_role INTEGER NOT NULL DEFAULT 0, reseller_role INTEGER NOT NULL DEFAULT 0, account_limit INTEGER NOT NULL DEFAULT 0, auto_join INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS api_keys (id INTEGER PRIMARY KEY AUTOINCREMENT, key_value TEXT NOT NULL, duration TEXT NOT NULL DEFAULT '30D', device_limit INTEGER NOT NULL DEFAULT 1, uses INTEGER NOT NULL DEFAULT 0, expires_at TEXT, panel_code TEXT NOT NULL DEFAULT 'YUVI_001', is_active INTEGER NOT NULL DEFAULT 1, is_blocked INTEGER NOT NULL DEFAULT 0, created_by INTEGER NOT NULL DEFAULT 1, server_type TEXT NOT NULL DEFAULT 'PRIVATE', UNIQUE(key_value, panel_code));
 CREATE INDEX IF NOT EXISTS idx_api_panel ON api_keys(panel_code);
 CREATE INDEX IF NOT EXISTS idx_api_created ON api_keys(created_by);
+CREATE TABLE IF NOT EXISTS key_devices (key_id INTEGER NOT NULL, device_uuid TEXT NOT NULL, panel_code TEXT NOT NULL DEFAULT 'YUVI_001', last_seen TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY (key_id, device_uuid));
+CREATE TABLE IF NOT EXISTS mod_settings (setting_name TEXT NOT NULL, setting_value TEXT, panel_code TEXT NOT NULL DEFAULT 'YUVI_001', PRIMARY KEY (setting_name, panel_code));
+CREATE TABLE IF NOT EXISTS mod_maintenance (panel_code TEXT PRIMARY KEY, is_active INTEGER NOT NULL DEFAULT 0, reason TEXT);
+CREATE TABLE IF NOT EXISTS loader_config (id INTEGER PRIMARY KEY AUTOINCREMENT, panel_code TEXT NOT NULL UNIQUE, version REAL NOT NULL DEFAULT 1.0, updated_at TEXT NOT NULL DEFAULT (datetime('now')));
+CREATE TABLE IF NOT EXISTS loader_files (id INTEGER PRIMARY KEY AUTOINCREMENT, panel_code TEXT NOT NULL, file_name TEXT NOT NULL, file_path TEXT NOT NULL, server_type TEXT NOT NULL DEFAULT 'PRIVATE', uploaded_at TEXT NOT NULL DEFAULT (datetime('now')));
+CREATE TABLE IF NOT EXISTS mod_versions (id INTEGER PRIMARY KEY AUTOINCREMENT, panel_code TEXT NOT NULL, name TEXT NOT NULL, tag TEXT NOT NULL DEFAULT '', url TEXT NOT NULL DEFAULT '', sort INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT (datetime('now')), UNIQUE(panel_code, name));
+CREATE TABLE IF NOT EXISTS mod_tags (id INTEGER PRIMARY KEY AUTOINCREMENT, panel_code TEXT NOT NULL, name TEXT NOT NULL, sort INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT (datetime('now')), UNIQUE(panel_code, name));
+CREATE TABLE IF NOT EXISTS referrals (code TEXT PRIMARY KEY, role TEXT NOT NULL DEFAULT 'RESELLER', duration INTEGER NOT NULL DEFAULT 30, balance INTEGER NOT NULL DEFAULT 0, panel_code TEXT NOT NULL DEFAULT 'YUVI_001', created_by INTEGER, used INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS activation_keys (id INTEGER PRIMARY KEY AUTOINCREMENT, activation_key TEXT NOT NULL UNIQUE, panel_code TEXT NOT NULL DEFAULT 'YUVI_001', name TEXT, duration_months INTEGER NOT NULL DEFAULT 1, expires_at TEXT NOT NULL, is_used INTEGER NOT NULL DEFAULT 0, used_by TEXT, used_at TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')));
+CREATE TABLE IF NOT EXISTS mod_loaders (id INTEGER PRIMARY KEY AUTOINCREMENT, panel_code TEXT NOT NULL DEFAULT 'YUVI_001', app_name TEXT NOT NULL DEFAULT '', package_name TEXT NOT NULL DEFAULT '', sha256 TEXT NOT NULL DEFAULT '', version TEXT NOT NULL DEFAULT '', is_blocked INTEGER NOT NULL DEFAULT 0, expires_at TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')), request_count INTEGER NOT NULL DEFAULT 0, last_ping TEXT, is_binded INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS sdk_hash_vault (id INTEGER PRIMARY KEY AUTOINCREMENT, panel_code TEXT NOT NULL DEFAULT 'YUVI_001', engine TEXT NOT NULL DEFAULT 'GENERAL', hash_type TEXT NOT NULL DEFAULT 'lib_signature', hash_label TEXT NOT NULL, hash_value TEXT NOT NULL, is_active INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL DEFAULT (datetime('now')));
+CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, user_id INTEGER NOT NULL, expires_at INTEGER NOT NULL);
 
-CREATE TABLE IF NOT EXISTS key_devices (
-  key_id INTEGER NOT NULL,
-  device_uuid TEXT NOT NULL,
-  panel_code TEXT NOT NULL DEFAULT 'YUVI_001',
-  last_seen TEXT NOT NULL DEFAULT (datetime('now')),
-  PRIMARY KEY (key_id, device_uuid)
-);
-CREATE INDEX IF NOT EXISTS idx_dev_panel ON key_devices(panel_code);
-
-CREATE TABLE IF NOT EXISTS mod_settings (
-  setting_name TEXT NOT NULL,
-  setting_value TEXT,
-  panel_code TEXT NOT NULL DEFAULT 'YUVI_001',
-  PRIMARY KEY (setting_name, panel_code)
-);
-
-CREATE TABLE IF NOT EXISTS mod_maintenance (
-  panel_code TEXT PRIMARY KEY,
-  is_active INTEGER NOT NULL DEFAULT 0,
-  reason TEXT
-);
-
-CREATE TABLE IF NOT EXISTS loader_config (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  panel_code TEXT NOT NULL UNIQUE,
-  version REAL NOT NULL DEFAULT 1.0,
-  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
-);
-
-CREATE TABLE IF NOT EXISTS loader_files (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  panel_code TEXT NOT NULL,
-  file_name TEXT NOT NULL,
-  file_path TEXT NOT NULL,
-  server_type TEXT NOT NULL DEFAULT 'PRIVATE',
-  uploaded_at TEXT NOT NULL DEFAULT (datetime('now'))
-);
-CREATE INDEX IF NOT EXISTS idx_loader_panel ON loader_files(panel_code);
-
-CREATE TABLE IF NOT EXISTS mod_versions (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  panel_code TEXT NOT NULL,
-  name TEXT NOT NULL,
-  tag TEXT NOT NULL DEFAULT '',
-  url TEXT NOT NULL DEFAULT '',
-  sort INTEGER NOT NULL DEFAULT 0,
-  created_at TEXT NOT NULL DEFAULT (datetime('now')),
-  UNIQUE(panel_code, name)
-);
-
-CREATE TABLE IF NOT EXISTS mod_tags (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  panel_code TEXT NOT NULL,
-  name TEXT NOT NULL,
-  sort INTEGER NOT NULL DEFAULT 0,
-  created_at TEXT NOT NULL DEFAULT (datetime('now')),
-  UNIQUE(panel_code, name)
-);
-
-
-CREATE TABLE IF NOT EXISTS referrals (
-  code TEXT PRIMARY KEY,
-  role TEXT NOT NULL DEFAULT 'RESELLER',
-  duration INTEGER NOT NULL DEFAULT 30,
-  balance INTEGER NOT NULL DEFAULT 0,
-  panel_code TEXT NOT NULL DEFAULT 'YUVI_001',
-  created_by INTEGER,
-  used INTEGER NOT NULL DEFAULT 0
-);
-
-CREATE TABLE IF NOT EXISTS activation_keys (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  activation_key TEXT NOT NULL UNIQUE,
-  panel_code TEXT NOT NULL DEFAULT 'YUVI_001',
-  name TEXT,
-  duration_months INTEGER NOT NULL DEFAULT 1,
-  expires_at TEXT NOT NULL,
-  is_used INTEGER NOT NULL DEFAULT 0,
-  used_by TEXT,
-  used_at TEXT,
-  created_at TEXT NOT NULL DEFAULT (datetime('now'))
-);
-
-CREATE TABLE IF NOT EXISTS mod_loaders (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  panel_code TEXT NOT NULL DEFAULT 'YUVI_001',
-  app_name TEXT NOT NULL DEFAULT '',
-  package_name TEXT NOT NULL DEFAULT '',
-  sha256 TEXT NOT NULL DEFAULT '',
-  version TEXT NOT NULL DEFAULT '',
-  is_blocked INTEGER NOT NULL DEFAULT 0,
-  expires_at TEXT,
-  created_at TEXT NOT NULL DEFAULT (datetime('now')),
-  request_count INTEGER NOT NULL DEFAULT 0,
-  last_ping TEXT,
-  is_binded INTEGER NOT NULL DEFAULT 0
-);
-
--- ===== SDK tables (already live, yahi rehni chahiye) =====
-
-
-
-
-CREATE TABLE IF NOT EXISTS sdk_hash_vault (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  panel_code TEXT NOT NULL DEFAULT 'YUVI_001',
-  engine TEXT NOT NULL DEFAULT 'GENERAL',
-  hash_type TEXT NOT NULL DEFAULT 'lib_signature',
-  hash_label TEXT NOT NULL,
-  hash_value TEXT NOT NULL,
-  is_active INTEGER NOT NULL DEFAULT 1,
-  created_at TEXT NOT NULL DEFAULT (datetime('now'))
-);
-
-
-CREATE TABLE IF NOT EXISTS sessions (
-  token TEXT PRIMARY KEY,
-  user_id INTEGER NOT NULL,
-  expires_at INTEGER NOT NULL
-);
-CREATE INDEX IF NOT EXISTS idx_sess_user ON sessions(user_id);
-
--- ===== OpenCode Android app (login / activation / remote switch) =====
-CREATE TABLE IF NOT EXISTS opencode_users (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  email TEXT NOT NULL UNIQUE,
-  password_hash TEXT NOT NULL,
-  display_name TEXT NOT NULL DEFAULT '',
-  device_id TEXT NOT NULL DEFAULT '',
-  device_name TEXT NOT NULL DEFAULT '',
-  status TEXT NOT NULL DEFAULT 'pending',
-  expires_at TEXT,
-  last_login TEXT,
-  last_seen TEXT,
-  created_at TEXT NOT NULL DEFAULT (datetime('now'))
-);
-CREATE INDEX IF NOT EXISTS idx_opencode_status ON opencode_users(status);
-CREATE INDEX IF NOT EXISTS idx_opencode_seen ON opencode_users(last_seen);
-
-CREATE TABLE IF NOT EXISTS opencode_sessions (
-  token_hash TEXT PRIMARY KEY,
-  user_id INTEGER NOT NULL,
-  device_id TEXT NOT NULL DEFAULT '',
-  expires_at INTEGER NOT NULL,
-  created_at TEXT NOT NULL DEFAULT (datetime('now'))
-);
-CREATE INDEX IF NOT EXISTS idx_opencode_sess_user ON opencode_sessions(user_id);
-
-CREATE TABLE IF NOT EXISTS opencode_notices (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  title TEXT NOT NULL DEFAULT '',
-  message TEXT NOT NULL DEFAULT '',
-  is_active INTEGER NOT NULL DEFAULT 1,
-  created_at TEXT NOT NULL DEFAULT (datetime('now'))
-);
-
-CREATE TABLE IF NOT EXISTS opencode_settings (
-  key TEXT PRIMARY KEY,
-  value TEXT NOT NULL DEFAULT ''
-);
-
-CREATE TABLE IF NOT EXISTS opencode_events (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  user_id INTEGER,
-  kind TEXT NOT NULL DEFAULT '',
-  detail TEXT NOT NULL DEFAULT '',
-  created_at TEXT NOT NULL DEFAULT (datetime('now'))
-);
-CREATE INDEX IF NOT EXISTS idx_opencode_events ON opencode_events(created_at);
-
--- Standalone /opencode admin sessions (separate from SDK `sessions`).
-CREATE TABLE IF NOT EXISTS opencode_admin_sessions (
-  token_hash TEXT PRIMARY KEY,
-  ip TEXT NOT NULL DEFAULT '',
-  created_at TEXT NOT NULL DEFAULT (datetime('now')),
-  expires_at INTEGER NOT NULL
-);
-CREATE INDEX IF NOT EXISTS idx_opencode_admin_exp ON opencode_admin_sessions(expires_at);
-
-INSERT OR IGNORE INTO opencode_settings (key,value) VALUES ('global_enabled','1');
-INSERT OR IGNORE INTO opencode_settings (key,value) VALUES ('maintenance_message','');
-INSERT OR IGNORE INTO opencode_settings (key,value) VALUES ('support_url','');
-INSERT OR IGNORE INTO opencode_settings (key,value) VALUES ('min_version_code','1');
--- Default OpenCode app API transport passphrase (SHA-256 derived at runtime).
--- Override with 64 hex (raw key) or any passphrase via:
---   INSERT OR REPLACE INTO opencode_settings (key,value) VALUES ('opencode_enc_key','...');
-INSERT OR IGNORE INTO opencode_settings (key,value) VALUES ('opencode_enc_key','YUVISDK88702026BASE64');
-
--- ===========================================================================
--- MAK/1 control plane (added to the existing SDK Panel schema)
--- ===========================================================================
--- MUNDO ACTIVATION KEY (MAK/1) — Cloudflare D1 schema
+-- MAK ACTIVATION KEY (MAK/2) — Cloudflare D1 schema
 -- Fresh install:
 --   npx wrangler d1 execute panel --file=schema.sql
 -- The Worker also runs this idempotently on first request per isolate.
--- Timestamps are Unix seconds (INTEGER), matching the MAK/1 wire protocol.
+-- Timestamps are Unix seconds (INTEGER), matching the MAK/2 wire protocol.
 
 -- ---------------------------------------------------------------------------
 -- Panel administrators + sessions
@@ -381,6 +156,36 @@ CREATE INDEX IF NOT EXISTS idx_mak_bindings_host ON mak_bindings(license_id, hos
 CREATE INDEX IF NOT EXISTS idx_mak_bindings_guest ON mak_bindings(guest_app_id);
 
 -- ---------------------------------------------------------------------------
+-- MAK/2 server keyring. Generated from /sdk/server ("Generate keys"), never
+-- compiled into the app and never returned by any API except the public halves
+-- in /mak/v2/status. D1 encrypts storage at rest; only the keystore reads the
+-- secret_key column.
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS mak_server_keys (
+  key_id     TEXT PRIMARY KEY,
+  algorithm  TEXT NOT NULL,                -- ED25519 | X25519
+  public_key TEXT NOT NULL,
+  secret_key TEXT NOT NULL,
+  status     TEXT NOT NULL DEFAULT 'ACTIVE', -- ACTIVE | RETIRED
+  created_at INTEGER NOT NULL,
+  retired_at INTEGER
+);
+CREATE INDEX IF NOT EXISTS idx_mak_server_keys_algo ON mak_server_keys(algorithm, status);
+
+-- Signed rotation chain. An existing client that still trusts the previous
+-- Ed25519 key verifies the new key from here before using it. This is what
+-- lets the panel rotate keys without rebuilding the AAR.
+CREATE TABLE IF NOT EXISTS mak_server_key_rotations (
+  id                INTEGER PRIMARY KEY AUTOINCREMENT,
+  previous_key_id   TEXT NOT NULL,
+  new_key_id        TEXT NOT NULL,
+  statement         TEXT NOT NULL,          -- canonical JSON, signed by previous key
+  signature         TEXT NOT NULL,          -- base64 Ed25519
+  created_at        INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_mak_key_rotations_created ON mak_server_key_rotations(created_at);
+
+-- ---------------------------------------------------------------------------
 -- Grants (MAK/2 seats). A grant is a random installation/seat token, not a
 -- hardware identifier. The client stores it encrypted; revocation is per grant.
 -- ---------------------------------------------------------------------------
@@ -510,27 +315,121 @@ CREATE INDEX IF NOT EXISTS idx_mak_events_type ON mak_events(event_type);
 CREATE INDEX IF NOT EXISTS idx_mak_events_result ON mak_events(result);
 CREATE INDEX IF NOT EXISTS idx_mak_events_created ON mak_events(created_at);
 
--- ---------------------------------------------------------------------------
--- MAK/2 panel keyring. Keys are generated from /sdk/server and stored here;
--- only the public halves are published by GET /mak/v2/status.
--- ---------------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS mak_server_keys (
-  key_id     TEXT PRIMARY KEY,
-  algorithm  TEXT NOT NULL,                -- ED25519 | X25519
-  public_key TEXT NOT NULL,
-  secret_key TEXT NOT NULL,
-  status     TEXT NOT NULL DEFAULT 'ACTIVE', -- ACTIVE | RETIRED
-  created_at INTEGER NOT NULL,
-  retired_at INTEGER
+CREATE TABLE IF NOT EXISTS bcore_settings (
+  setting_key   TEXT PRIMARY KEY,
+  setting_value TEXT NOT NULL,
+  updated_at    INTEGER NOT NULL
 );
-CREATE INDEX IF NOT EXISTS idx_mak_server_keys_algo ON mak_server_keys(algorithm, status);
 
-CREATE TABLE IF NOT EXISTS mak_server_key_rotations (
-  id                INTEGER PRIMARY KEY AUTOINCREMENT,
-  previous_key_id   TEXT NOT NULL,
-  new_key_id        TEXT NOT NULL,
-  statement         TEXT NOT NULL,
-  signature         TEXT NOT NULL,
-  created_at        INTEGER NOT NULL
+CREATE TABLE IF NOT EXISTS bcore_server_keys (
+  key_id          TEXT PRIMARY KEY,
+  algorithm       TEXT NOT NULL DEFAULT 'X25519+ED25519',
+  public_key      TEXT NOT NULL,
+  secret_key      TEXT NOT NULL,
+  sign_public_key TEXT NOT NULL,
+  sign_secret_key TEXT NOT NULL,
+  status          TEXT NOT NULL DEFAULT 'ACTIVE',
+  created_at      INTEGER NOT NULL,
+  retired_at      INTEGER
 );
-CREATE INDEX IF NOT EXISTS idx_mak_key_rotations_created ON mak_server_key_rotations(created_at);
+CREATE INDEX IF NOT EXISTS idx_bcore_server_keys_status ON bcore_server_keys(status, created_at);
+
+CREATE TABLE IF NOT EXISTS bcore_keys (
+  id              INTEGER PRIMARY KEY AUTOINCREMENT,
+  activation_key  TEXT NOT NULL UNIQUE,
+  label           TEXT NOT NULL DEFAULT '',
+  status          TEXT NOT NULL DEFAULT 'ACTIVE',
+  duration_days   INTEGER,
+  expires_at      INTEGER,
+  max_packages    INTEGER NOT NULL DEFAULT 1,
+  max_app_names   INTEGER NOT NULL DEFAULT 1,
+  signature_bind  INTEGER NOT NULL DEFAULT 1,
+  notes           TEXT NOT NULL DEFAULT '',
+  created_by      INTEGER,
+  created_at      INTEGER NOT NULL,
+  updated_at      INTEGER NOT NULL,
+  last_used_at    INTEGER,
+  activation_count INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_bcore_keys_status ON bcore_keys(status);
+CREATE INDEX IF NOT EXISTS idx_bcore_keys_expiry ON bcore_keys(expires_at);
+
+CREATE TABLE IF NOT EXISTS bcore_bindings (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  key_id        INTEGER NOT NULL,
+  package_name  TEXT NOT NULL,
+  app_name      TEXT NOT NULL,
+  cert_sha256   TEXT NOT NULL DEFAULT '',
+  first_seen    INTEGER NOT NULL,
+  last_seen     INTEGER NOT NULL,
+  UNIQUE(key_id, package_name, app_name)
+);
+CREATE INDEX IF NOT EXISTS idx_bcore_bindings_key ON bcore_bindings(key_id);
+CREATE INDEX IF NOT EXISTS idx_bcore_bindings_package ON bcore_bindings(package_name);
+
+CREATE TABLE IF NOT EXISTS bcore_logs (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  key_id        INTEGER,
+  key_hint      TEXT NOT NULL DEFAULT '',
+  package_name  TEXT NOT NULL DEFAULT '',
+  app_name      TEXT NOT NULL DEFAULT '',
+  cert_sha256   TEXT NOT NULL DEFAULT '',
+  result        TEXT NOT NULL DEFAULT 'INFO',
+  code          TEXT NOT NULL DEFAULT '',
+  message       TEXT NOT NULL DEFAULT '',
+  ip_hash       TEXT NOT NULL DEFAULT '',
+  created_at    INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_bcore_logs_key ON bcore_logs(key_id);
+CREATE INDEX IF NOT EXISTS idx_bcore_logs_created ON bcore_logs(created_at);
+
+CREATE TABLE IF NOT EXISTS opencode_users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  email TEXT NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL,
+  display_name TEXT NOT NULL DEFAULT '',
+  device_id TEXT NOT NULL DEFAULT '',
+  device_name TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'pending',
+  expires_at TEXT,
+  last_login TEXT,
+  last_seen TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_opencode_status ON opencode_users(status);
+CREATE INDEX IF NOT EXISTS idx_opencode_seen ON opencode_users(last_seen);
+CREATE TABLE IF NOT EXISTS opencode_sessions (
+  token_hash TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL,
+  device_id TEXT NOT NULL DEFAULT '',
+  expires_at INTEGER NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_opencode_sess_user ON opencode_sessions(user_id);
+CREATE TABLE IF NOT EXISTS opencode_notices (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  title TEXT NOT NULL DEFAULT '',
+  message TEXT NOT NULL DEFAULT '',
+  is_active INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS opencode_settings (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS opencode_events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER,
+  kind TEXT NOT NULL DEFAULT '',
+  detail TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_opencode_events ON opencode_events(created_at);
+
+CREATE TABLE IF NOT EXISTS opencode_admin_sessions (
+  token_hash TEXT PRIMARY KEY,
+  ip TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  expires_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_opencode_admin_exp ON opencode_admin_sessions(expires_at);
