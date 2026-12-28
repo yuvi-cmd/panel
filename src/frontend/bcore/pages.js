@@ -95,7 +95,7 @@ function keyRow(key, csrf) {
     + '<div><p class="text-[9px] uppercase font-extrabold text-slate-400">Uses</p><p class="text-sm font-black">' + Number(key.activation_count || 0) + '</p></div>'
     + '</div>'
     + keyActions(key, csrf)
-    + '<a href="/bcore/keys/' + Number(key.id) + '" class="clay-card px-3 py-2 text-xs font-bold text-violet-600 rounded-xl">Details</a>'
+    + '<a href="/bcore/keys/' + Number(key.id) + '" class="clay-card px-3 py-2 text-xs font-bold text-blue-600 rounded-xl">Details</a>'
     + '</div>'
     + '<div class="flex flex-wrap items-center gap-3 mt-2 text-[10px] text-slate-400">'
     + '<span>Expiry: ' + esc(fmtDate(key.expires_at)) + '</span><span>Created: ' + esc(fmtDate(key.created_at)) + '</span>'
@@ -141,7 +141,7 @@ export function bcoreDashboardPage(data) {
     + '<div class="min-w-0 flex-1"><p class="text-sm font-bold text-slate-800 truncate">' + esc(key.label || key.activation_key) + '</p>'
     + '<p class="text-[10px] font-mono text-slate-400 mt-0.5">' + esc(keyHintText(key.activation_key)) + ' · ' + Number(key.packages || 0) + ' pkg / ' + Number(key.apps || 0) + ' app</p></div>'
     + '<div class="flex items-center gap-2">' + statusChip(key.status) + '<a href="/bcore/keys/' + Number(key.id) + '" class="clay-card px-3 py-1.5 text-xs font-bold text-slate-600 rounded-xl">Open</a></div></div>'
-  ).join('') : '<div class="text-center py-8 text-slate-400"><i class="bi bi-inbox text-4xl mb-2 opacity-40"></i><p class="text-sm">No Bcore key issued yet</p><a href="/bcore/generate" class="inline-block mt-2 text-xs font-bold text-violet-600 hover:underline">Generate the first Bcore key →</a></div>';
+  ).join('') : '<div class="text-center py-8 text-slate-400"><i class="bi bi-inbox text-4xl mb-2 opacity-40"></i><p class="text-sm">No Bcore key issued yet</p><a href="/bcore/generate" class="inline-block mt-2 text-xs font-bold text-blue-600 hover:underline">Generate the first Bcore key →</a></div>';
 
   const logHtml = logs.length ? logs.map((log) =>
     '<div class="clay-card p-3 rounded-2xl flex flex-wrap items-center gap-3">'
@@ -154,7 +154,7 @@ export function bcoreDashboardPage(data) {
   return warnings.join('')
     + bcorePageHead('Bcore Dashboard', 'bi-speedometer2', 'Bcore/1 activation keys, package/app bindings and strict response traffic')
     + '<div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-6">'
-    + statCard('Total', stats.total || 0, 'Bcore keys issued', 'bi-key-fill', 'bg-violet-500')
+    + statCard('Total', stats.total || 0, 'Bcore keys issued', 'bi-key-fill', 'bg-blue-500')
     + statCard('Active', stats.active || 0, 'Ready for activation', 'bi-check-circle-fill', 'bg-emerald-500')
     + statCard('Packages', stats.packages || 0, 'Bound package identities', 'bi-hdd-stack-fill', 'bg-blue-500')
     + statCard('Activations', stats.activations || 0, 'Successful server accepts', 'bi-lightning-charge-fill', 'bg-amber-500')
@@ -166,16 +166,16 @@ export function bcoreDashboardPage(data) {
     + pill('Logs (24h)', String(stats.logs_24h || 0), 'text-slate-800')
     + '</div>'
     + '<div class="grid lg:grid-cols-3 gap-4 mb-6">'
-    + '<div class="glass-card p-5 lg:col-span-2"><div class="flex items-center justify-between mb-4"><h3 class="font-bold text-slate-800"><i class="bi bi-clock-history text-violet-500"></i> Recent Bcore keys</h3><a href="/bcore/keys" class="text-xs font-bold text-violet-600">View all →</a></div>' + recentHtml + '</div>'
+    + '<div class="glass-card p-5 lg:col-span-2"><div class="flex items-center justify-between mb-4"><h3 class="font-bold text-slate-800"><i class="bi bi-clock-history text-blue-500"></i> Recent Bcore keys</h3><a href="/bcore/keys" class="text-xs font-bold text-blue-600">View all →</a></div>' + recentHtml + '</div>'
     + '<div class="glass-card p-5"><h3 class="font-bold text-slate-800 mb-4"><i class="bi bi-lightning-charge-fill text-amber-500"></i> Quick actions</h3>'
     + '<div class="space-y-2">'
-    + '<a href="/bcore/generate" class="clay-card p-3 rounded-2xl flex items-center gap-3"><i class="bi bi-key-fill text-violet-500"></i><span class="text-sm font-bold flex-1">Generate Bcore key</span><i class="bi bi-chevron-right text-slate-400"></i></a>'
+    + '<a href="/bcore/generate" class="clay-card p-3 rounded-2xl flex items-center gap-3"><i class="bi bi-key-fill text-blue-500"></i><span class="text-sm font-bold flex-1">Generate Bcore key</span><i class="bi bi-chevron-right text-slate-400"></i></a>'
     + '<a href="/bcore/keys" class="clay-card p-3 rounded-2xl flex items-center gap-3"><i class="bi bi-view-list text-blue-500"></i><span class="text-sm font-bold flex-1">Bcore keys</span><i class="bi bi-chevron-right text-slate-400"></i></a>'
     + '<a href="/bcore/logs" class="clay-card p-3 rounded-2xl flex items-center gap-3"><i class="bi bi-activity text-emerald-500"></i><span class="text-sm font-bold flex-1">Activation logs</span><i class="bi bi-chevron-right text-slate-400"></i></a>'
     + '<a href="/bcore/server" class="clay-card p-3 rounded-2xl flex items-center gap-3"><i class="bi bi-hdd-network-fill text-amber-500"></i><span class="text-sm font-bold flex-1">Server &amp; crypto</span><i class="bi bi-chevron-right text-slate-400"></i></a>'
     + '</div></div></div>'
     + '<div class="grid lg:grid-cols-2 gap-4">'
-    + '<div class="glass-card p-5"><div class="flex items-center justify-between mb-3"><h3 class="font-bold text-slate-800"><i class="bi bi-activity text-emerald-500"></i> Recent activation traffic</h3><a href="/bcore/logs" class="text-xs font-bold text-violet-600">All logs →</a></div>' + logHtml + '</div>'
+    + '<div class="glass-card p-5"><div class="flex items-center justify-between mb-3"><h3 class="font-bold text-slate-800"><i class="bi bi-activity text-emerald-500"></i> Recent activation traffic</h3><a href="/bcore/logs" class="text-xs font-bold text-blue-600">All logs →</a></div>' + logHtml + '</div>'
     + '<div class="glass-card p-5"><h3 class="font-bold text-slate-800 mb-3"><i class="bi bi-terminal text-blue-500"></i> Native endpoint</h3>'
     + '<div class="clay-card p-3 rounded-2xl"><p class="text-[10px] font-extrabold uppercase text-slate-400">Activation URL</p><code class="text-xs font-mono font-bold break-all text-slate-700">/bcore/v1/activate</code></div>'
     + '<div class="clay-card p-3 rounded-2xl mt-2"><p class="text-[10px] font-extrabold uppercase text-slate-400">Protocol</p><p class="text-xs text-slate-600 mt-1">NaCl box request → Ed25519-signed outer response → random <code>sk</code> secretbox inner response → exact canonical JSON check.</p></div>'
@@ -225,7 +225,7 @@ export function bcoreGeneratePage(o) {
     + field('Package limit', '<input type="number" name="max_packages" min="1" max="100" value="' + esc(values.max_packages || 1) + '" required class="w-full clay-card px-4 py-3 text-sm rounded-2xl">', 'How many distinct host APK packages may bind.')
     + field('App name limit', '<input type="number" name="max_app_names" min="1" max="100" value="' + esc(values.max_app_names || 1) + '" required class="w-full clay-card px-4 py-3 text-sm rounded-2xl">', 'How many distinct app names may bind across those packages.')
     + '</div>'
-    + '<div class="clay-card p-4 rounded-2xl text-[11px] text-slate-600"><p class="font-bold text-slate-800 mb-1"><i class="bi bi-info-circle-fill text-violet-500"></i> Binding policy</p><p>• Same package + same app name reuses the binding.</p><p>• A changed APK signature is rejected.</p><p>• New combinations consume one package and/or app-name slot.</p></div>'
+    + '<div class="clay-card p-4 rounded-2xl text-[11px] text-slate-600"><p class="font-bold text-slate-800 mb-1"><i class="bi bi-info-circle-fill text-blue-500"></i> Binding policy</p><p>• Same package + same app name reuses the binding.</p><p>• A changed APK signature is rejected.</p><p>• New combinations consume one package and/or app-name slot.</p></div>'
     + '</div>'
     + '</div>'
     + '<div class="mt-5"><label class="block text-xs font-extrabold text-slate-500 uppercase tracking-wider mb-2">Notes</label><textarea name="notes" maxlength="1000" placeholder="Internal note (never sent to the client)" class="w-full clay-card px-4 py-3 text-sm rounded-2xl">' + esc(values.notes || '') + '</textarea></div>'
@@ -240,7 +240,7 @@ export function bcoreKeysPage(o) {
   const ok = o.ok ? bcoreAlert('ok', 'Saved', esc(o.ok)) : '';
   const err = o.err ? bcoreAlert('error', 'Action failed', esc(o.err)) : '';
   const rows = keys.length ? keys.map((key) => keyRow(key, csrf)).join('')
-    : '<div class="glass-card p-8 text-center text-slate-400"><i class="bi bi-inbox text-4xl mb-2 opacity-40"></i><p class="text-sm">No Bcore keys found</p><a href="/bcore/generate" class="inline-block mt-2 text-xs font-bold text-violet-600 hover:underline">Generate the first Bcore key →</a></div>';
+    : '<div class="glass-card p-8 text-center text-slate-400"><i class="bi bi-inbox text-4xl mb-2 opacity-40"></i><p class="text-sm">No Bcore keys found</p><a href="/bcore/generate" class="inline-block mt-2 text-xs font-bold text-blue-600 hover:underline">Generate the first Bcore key →</a></div>';
 
   return ok + err
     + bcorePageHead('Bcore Keys', 'bi-view-list', 'Manage activation keys, package/app limits and bindings')
@@ -248,7 +248,7 @@ export function bcoreKeysPage(o) {
     + '<div class="flex-1 min-w-[180px]"><label class="block text-[10px] font-extrabold text-slate-400 uppercase mb-1">Search</label><input name="q" value="' + esc(o.q || '') + '" placeholder="key, label or note" class="w-full clay-card px-4 py-2.5 text-sm rounded-xl"></div>'
     + '<div><label class="block text-[10px] font-extrabold text-slate-400 uppercase mb-1">Status</label><select name="status" class="clay-card custom-select px-4 py-2.5 text-sm rounded-xl"><option value="ALL"' + (o.status === 'ALL' ? ' selected' : '') + '>All</option><option value="ACTIVE"' + (o.status === 'ACTIVE' ? ' selected' : '') + '>Active</option><option value="SUSPENDED"' + (o.status === 'SUSPENDED' ? ' selected' : '') + '>Suspended</option></select></div>'
     + '<button class="btn-premium px-5 py-2.5 rounded-xl text-xs font-bold"><i class="bi bi-search"></i> Filter</button>'
-    + '<a href="/bcore/generate" class="clay-card px-4 py-2.5 rounded-xl text-xs font-bold text-violet-600"><i class="bi bi-plus-lg"></i> New key</a>'
+    + '<a href="/bcore/generate" class="clay-card px-4 py-2.5 rounded-xl text-xs font-bold text-blue-600"><i class="bi bi-plus-lg"></i> New key</a>'
     + '</form></div>'
     + '<div class="space-y-3">' + rows + '</div>'
     + '<script>' + KEY_JS + '</script>';
@@ -351,13 +351,13 @@ export function bcoreServerPage(o) {
     + pill('Keys / activations', Number(stats.total || 0) + ' / ' + Number(stats.activations || 0), 'text-slate-800')
     + '</div>'
     + '<div class="grid lg:grid-cols-2 gap-4 mb-5">'
-    + '<div class="glass-card p-5"><h3 class="font-bold text-slate-800 mb-3"><i class="bi bi-toggles text-violet-500"></i> Kill switch</h3>'
+    + '<div class="glass-card p-5"><h3 class="font-bold text-slate-800 mb-3"><i class="bi bi-toggles text-blue-500"></i> Kill switch</h3>'
     + '<form method="POST" action="/bcore/server" class="space-y-3"><input type="hidden" name="_csrf" value="' + esc(csrf) + '"><input type="hidden" name="action" value="save">'
     + '<label class="clay-card p-4 rounded-2xl flex items-center gap-3 cursor-pointer"><input type="checkbox" name="server_enabled" value="1" ' + (enabled ? 'checked' : '') + ' class="w-6 h-6" style="accent-color:#7c3aed"><span class="text-sm font-black flex-1">Bcore activation decisions enabled</span><span class="text-[10px] font-extrabold ' + (enabled ? 'text-emerald-600' : 'text-red-600') + '">' + (enabled ? 'ON' : 'OFF') + '</span></label>'
     + '<div><label class="block text-xs font-extrabold text-slate-500 uppercase mb-2">Maintenance message</label><input name="maintenance_message" value="' + esc(settings.maintenance_message || '') + '" maxlength="300" class="w-full clay-card px-4 py-3 text-sm rounded-2xl"></div>'
     + '<p class="text-[11px] text-slate-500">OFF immediately denies every Bcore activation. The panel stays available.</p>'
     + '<button class="btn-premium w-full py-3 rounded-xl text-xs font-bold uppercase">Save server status</button></form></div>'
-    + '<div class="glass-card p-5"><h3 class="font-bold text-slate-800 mb-3"><i class="bi bi-shield-lock-fill text-violet-500"></i> Crypto keyring</h3>'
+    + '<div class="glass-card p-5"><h3 class="font-bold text-slate-800 mb-3"><i class="bi bi-shield-lock-fill text-blue-500"></i> Crypto keyring</h3>'
     + '<div class="space-y-2 text-xs text-slate-600">'
     + '<p><b>Key ID:</b> ' + esc(server.key_id || 'not generated') + '</p>'
     + '<p><b>Algorithm:</b> X25519 box + Ed25519 signature + XSalsa20-Poly1305</p>'
@@ -369,7 +369,7 @@ export function bcoreServerPage(o) {
     + '<p class="text-[10px] text-slate-400 mt-2">Unpinned clients fetch the public keys from <code>/bcore/v1/status</code> over TLS on every activation. For strict pinning, place these values in <code>bcore_config.h</code> and rebuild.</p>'
     + '</div></div>'
     + '<div class="glass-card p-5 mb-5"><h3 class="font-bold text-slate-800 mb-3"><i class="bi bi-terminal text-blue-500"></i> Bcore/1 endpoints</h3><div class="space-y-2">' + endpointRows + '</div></div>'
-    + '<div class="glass-card p-5"><h3 class="font-bold text-slate-800 mb-3"><i class="bi bi-code-slash text-violet-500"></i> Native pin block</h3>'
+    + '<div class="glass-card p-5"><h3 class="font-bold text-slate-800 mb-3"><i class="bi bi-code-slash text-blue-500"></i> Native pin block</h3>'
     + '<p class="text-xs text-slate-600 mb-3">Optional. Leave blank to trust the TLS-delivered status key. Paste both public values into <code>Bcore-Sdk/src/main/cpp/activation/bcore_config.h</code>.</p>'
     + '<pre class="clay-card p-4 rounded-2xl text-[10px] leading-relaxed overflow-x-auto"><code>#define BCORE_PINNED_SERVER_PUBLIC_KEY "' + esc(server.public_key || '') + '"\n#define BCORE_PINNED_SIGNING_PUBLIC_KEY "' + esc(server.sign_public_key || '') + '"</code></pre>'
     + '<button type="button" onclick="bcoreCopy(\'#define BCORE_PINNED_SERVER_PUBLIC_KEY &quot;' + esc(server.public_key || '') + '&quot;\\n#define BCORE_PINNED_SIGNING_PUBLIC_KEY &quot;' + esc(server.sign_public_key || '') + '&quot;\')" class="clay-card px-4 py-2 mt-3 text-xs font-bold rounded-xl"><i class="bi bi-clipboard"></i> Copy pin block</button>'

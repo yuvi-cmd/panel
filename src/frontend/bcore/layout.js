@@ -22,8 +22,8 @@ export function bcoreLayout(o) {
     + '<title>' + esc(title) + ' - Bcore - ' + esc(panelName) + '</title>'
     + assetHead()
     + '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">'
-    + '<style>' + CSS + '</style>' + assetTail() + MODE_EARLY + '</head>'
-    + '<body class="flex h-screen overflow-hidden relative" data-theme="violet">'
+    + '<style>' + CSS + '.avatar-premium{background:linear-gradient(135deg,var(--p1),var(--p2));}.btn-premium{background:linear-gradient(135deg,var(--acc),var(--acc-d));}.nav-active{background:linear-gradient(135deg,var(--p1),var(--p2));}.glass-card{background:linear-gradient(150deg,color-mix(in srgb,var(--surface) 88%,transparent),color-mix(in srgb,var(--surface) 66%,transparent));backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);border:1px solid color-mix(in srgb,var(--p1) 24%,transparent);box-shadow:0 8px 32px color-mix(in srgb,var(--p1) 12%,transparent),inset 0 1px 0 rgba(255,255,255,.35);}.glass-sidebar,.glass-header{background:color-mix(in srgb,var(--surface) 72%,transparent);backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);}</style>' + assetTail() + MODE_EARLY + '</head>'
+    + '<body class="flex h-screen overflow-hidden relative" data-theme="blue">'
     + '<div class="droplet drop-1"></div><div class="droplet drop-2"></div><div class="droplet drop-3"></div><div class="droplet drop-4"></div><div class="droplet drop-5"></div><div class="droplet drop-6"></div><div class="droplet drop-7"></div><div class="droplet drop-8"></div>'
     + '<div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/20 backdrop-blur-sm z-40 hidden md:hidden"></div>'
     + '<aside id="sidebar" class="w-[264px] shrink-0 glass-sidebar flex flex-col absolute inset-y-0 left-0 transform -translate-x-full md:relative md:translate-x-0 transition-transform duration-300 z-50">'
