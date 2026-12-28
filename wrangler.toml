@@ -37,5 +37,5 @@ FRONTEND_ORIGIN = ""
 
 [[d1_databases]]
 binding = "DB"
-database_name = "panel"
-database_id = "eb874adb-1e9a-413b-bff6-3f4fd5b262ab"
+database_name = "ravi"
+database_id = "206dd82e-e605-4cd5-8e9e-e4559ee3e868"
